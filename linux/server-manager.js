@@ -340,9 +340,8 @@ const server=http.createServer((req,res)=>{
     let conns=[];
     try{
       let out=cp.execSync("ss -tnp 2>/dev/null | grep ':8080'").toString().trim();
-      if(out){let lines=out.split('\n');let now=Date.now();for(let l of lines){let m=l.match(/([0-9.]+:\d+)\s+([0-9.]+:\d+)\s+\S+\s+(\S+)/);if(m){let dur=0;try{let t=m[3];if(t.includes(':')){let p=t.split(':');dur=parseInt(p[0])*3600+parseInt(p[1])*60+parseInt(p[2]||0)}else dur=parseInt(t)||0}catch(e){}let durStr=dur<60?dur+'秒':Math.floor(dur/60)+'分'+(dur%60)+'秒';conns.push({client:m[1]+' → '+m[2],duration:durStr,durSec:dur})}}}
+      if(out){let lines=out.split('\n');for(let l of lines){let m=l.match(/([^\s]+:\d+)\s+([^\s]+:\d+)\s+users:\(\("([^"]+)"/);if(m)conns.push({client:m[1]+' → '+m[2],process:m[3],duration:'活跃中'})}}
     }catch(e){}
-    conns.sort((a,b)=>b.durSec-a.durSec);
     res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-cache'});
     return res.end(JSON.stringify(conns))
   }
