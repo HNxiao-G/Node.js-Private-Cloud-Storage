@@ -63,6 +63,8 @@ python build_installer.py
 - `dist/FIG云盘客户端.exe` — 局域网桌面客户端（可独立分发）
 - `dist/FIG云盘_Setup.exe` — 管理端安装包（内置主程序、服务端与安装向导）
 
+> GitHub Releases 中的 Windows 6.3.1 附件使用 ASCII 文件名：`FIG.Win6.3.1_Manager.exe`、`FIG.Win6.3.1_Client.exe`、`FIG.Win6.3.1_Setup.exe`，内容与上述构建产物一一对应。
+
 主程序同时把 `server.js`、`server/`、`VERSION`、`assets/` 复制到 `dist/`，因此服务端可以在不重新打包主程序的情况下单独替换。
 
 ## 桌面客户端

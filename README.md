@@ -83,9 +83,11 @@ CLOUD_ROOT=/path/to/data CLOUD_PORT=8080 node server.js
 
 构建产物不提交到 Git，推荐从 GitHub Releases 下载；如 Releases 暂未更新，可按下方源码自行构建：
 
-- `FIG云盘V6A.exe` — Windows 管理端 / 服务端
-- `FIG云盘客户端.exe` — Windows 桌面客户端（绿色单文件）
-- `FIG云盘_Setup.exe` — Windows 管理端安装包
+- `FIG.Win6.3.1_Manager.exe` — Windows 管理端 / 服务端
+- `FIG.Win6.3.1_Client.exe` — Windows 桌面客户端（绿色单文件）
+- `FIG.Win6.3.1_Setup.exe` — Windows 管理端安装包
+
+> 本地构建输出仍使用中文文件名（如 `FIG云盘客户端.exe`）；Releases 附件为兼容 GitHub 上传使用 ASCII 文件名。
 
 发布页：https://github.com/HNxiao-G/Node.js-Private-Cloud-Storage/releases
 
