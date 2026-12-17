@@ -1,7 +1,7 @@
 // 工具层：转义、MIME、路径校验、目录列表等纯逻辑函数
 const fs = require('fs');
 const path = require('path');
-const { ADMIN, ROOT } = require('./config');
+const { ADMIN, ROOT, ADMIN_TOKEN } = require('./config');
 const { SESS } = require('./state');
 
 function esc(s) {
@@ -64,6 +64,12 @@ function auth(req) {
   }
   return null;
 }
+// 桌面客户端管理端认证：X-Admin-Token 请求头（与 session cookie 独立）
+function authAdmin(req) {
+  if (!ADMIN_TOKEN) return false;
+  let t = (req.headers['x-admin-token'] || '').trim();
+  return t === ADMIN_TOKEN;
+}
 function dirSize(dir) {
   let s = 0;
   try {
@@ -104,4 +110,4 @@ function listDir(abs, rel, sort, order, page, limit) {
   return { files: paged, path: rel, total: total, page: pg, limit: lm, hasMore: end < total, hasPrev: pg > 1 };
 }
 
-module.exports = { esc, safeErr, mime, F, I, rootFor, sp, inScope, sr, auth, dirSize, listDir };
+module.exports = { esc, safeErr, mime, F, I, rootFor, sp, inScope, sr, auth, authAdmin, dirSize, listDir };
