@@ -1,6 +1,7 @@
 // 路由层：文件操作（列表/重命名/新建/删除/批量删除/上传/下载/预览/主页）
 const fs = require('fs');
 const path = require('path');
+const url = require('url');
 const { WEBROOT, ADMIN } = require('../config');
 const { USERS } = require('../state');
 const { sr, sp, inScope, safeErr, mime, listDir } = require('../util');
@@ -120,6 +121,11 @@ function handleUpload(req, res, uname) {
     try {
       if (err || !parts || !parts.length) { res.writeHead(500, JSONH); return res.end(JSON.stringify({ err: (err && err.message) || '上传连接中断，请重试' })); }
       let base = '/';
+      // 桌面客户端用 query 参数传 path（?path=xxx）；Web 端用 multipart 的 path 字段，两者都兼容
+      try {
+        let qp = (url.parse(req.url, true).query || {}).path;
+        if (qp) base = String(qp).trim() || '/';
+      } catch (e) {}
       for (let p of parts) if (p.name === 'path' && p.data) base = p.data.toString().trim() || '/';
       let safe = sp(base, uname);
       if (!safe) { res.writeHead(400, JSONH); return res.end(JSON.stringify({ err: '无效路径' })); }

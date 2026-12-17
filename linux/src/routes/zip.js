@@ -7,7 +7,7 @@ const { sr, sp, safeErr } = require('../util');
 function handleZip(req, res, q, uname) {
   let r = sr(q.path || '/'), a = sp(r, uname);
   if (!a) { res.writeHead(400, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ err: '无效路径' })); }
-  let names = (q.names || '').split(',').map(decodeURIComponent).filter(Boolean);
+  let names = (q.names || '').split(/[,\n]/).map(decodeURIComponent).filter(Boolean);
   if (!names.length && fs.existsSync(a) && fs.statSync(a).isDirectory()) names = [path.basename(a)];
   if (!names.length) { res.writeHead(400, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ err: '未指定文件/文件夹' })); }
   let zipName = (names.length === 1 ? names[0] : 'download') + '.zip';

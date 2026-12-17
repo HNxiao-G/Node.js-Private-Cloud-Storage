@@ -2,7 +2,7 @@
 const fs = require('fs');
 const os = require('os');
 const cp = require('child_process');
-const { ADMIN } = require('../config');
+const { ADMIN, VERSION, PORT, ROOT } = require('../config');
 const { USERS, saveUsers, ACTIVE } = require('../state');
 const { safeErr, F, dirSize, rootFor } = require('../util');
 
@@ -43,6 +43,29 @@ function handleUserList(req, res) {
   res.writeHead(200, JSONH); return res.end(JSON.stringify(ulist));
 }
 
+// /api/admin/chpass —— 修改用户密码（含管理员）
+function handleChpass(req, res) {
+  let b = ''; req.on('data', c => { b += c; }); req.on('end', () => {
+    try {
+      let o = JSON.parse(b);
+      if (!o.user || !o.pass) { res.writeHead(400, JSONH); return res.end(JSON.stringify({ err: '缺少参数' })); }
+      if (!USERS[o.user]) { res.writeHead(404, JSONH); return res.end(JSON.stringify({ err: '用户不存在' })); }
+      USERS[o.user] = o.pass; saveUsers();
+      res.writeHead(200, JSONH); res.end(JSON.stringify({ ok: true }));
+    } catch (e) { res.writeHead(500, JSONH); res.end(JSON.stringify({ err: safeErr(e) })); }
+  });
+}
+
+// /api/sizes —— 各用户存储占用（桌面客户端仪表盘用）
+function handleSizes(req, res) {
+  let sizes = {};
+  for (let u of Object.keys(USERS)) {
+    try { sizes[u] = F(dirSize(rootFor(u))); } catch (e) { sizes[u] = '-'; }
+  }
+  res.writeHead(200, JSONH);
+  return res.end(JSON.stringify({ ok: true, sizes: sizes }));
+}
+
 // /api/proc —— 进程监控
 function handleProc(req, res) {
   let mem = process.memoryUsage(), uptime = process.uptime();
@@ -57,7 +80,7 @@ function handleProc(req, res) {
     cpu = parseFloat(out) || 0;
   } catch (e) {}
   res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' });
-  return res.end(JSON.stringify({ pid: process.pid, uptime: upStr, memRSS: F(mem.rss), memHeap: F(mem.heapUsed), memPercent: usedPercent, conns: conns, cpu: cpu }));
+  return res.end(JSON.stringify({ ok: true, pid: process.pid, uptime: upStr, memRSS: F(mem.rss), memHeap: F(mem.heapUsed), memPercent: usedPercent, conns: conns, cpu: cpu, version: VERSION, port: PORT, dataDir: ROOT, admin: ADMIN }));
 }
 
 // /api/restart —— 重启服务（systemd 会拉起）
@@ -97,4 +120,4 @@ function handleKill(req, res) {
   });
 }
 
-module.exports = { handleUserAdd, handleUserDel, handleUserList, handleProc, handleRestart, handlePs, handleKill };
+module.exports = { handleUserAdd, handleUserDel, handleUserList, handleChpass, handleSizes, handleProc, handleRestart, handlePs, handleKill };
