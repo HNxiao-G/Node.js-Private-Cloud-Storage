@@ -150,9 +150,10 @@ class InstallerWizard:
         self.root.resizable(True, True)
         screen_w = self.root.winfo_screenwidth()
         screen_h = self.root.winfo_screenheight()
-        width = min(940, max(760, screen_w - 40))
-        height = min(690, max(620, screen_h - 80))
-        self.root.minsize(min(900, width), min(640, height))
+        scale = theme.ui_scale(self.root)
+        width = min(int(940 * scale), max(760, screen_w - 40))
+        height = min(int(690 * scale), max(620, screen_h - 120))
+        self.root.minsize(min(int(900 * scale), width), min(int(640 * scale), height))
         center_window(self.root, width, height)
         theme.apply_theme(self.root)
         theme.apply_window_icon(self.root)
@@ -225,13 +226,13 @@ class InstallerWizard:
 
         tk.Frame(sidebar, bg=BORDER, height=1).pack(fill=tk.X, padx=22, pady=(0, 14))
 
-        self.step_canvas = StepCanvas(sidebar)
-        self.step_canvas.pack(padx=22, pady=(4, 0))
-
         bottom = tk.Frame(sidebar, bg=SURFACE)
         bottom.pack(side=tk.BOTTOM, fill=tk.X, padx=22, pady=20)
         tk.Label(bottom, text="FIG Cloud · Windows", font=mono_font(8), fg=TEXT_3, bg=SURFACE, anchor="w").pack(fill=tk.X)
         tk.Label(bottom, text=f"版本 {APP_VERSION}    零外部依赖", font=ui_font(8), fg=TEXT_3, bg=SURFACE, anchor="w").pack(fill=tk.X, pady=(2, 0))
+
+        self.step_canvas = StepCanvas(sidebar)
+        self.step_canvas.pack(padx=22, pady=(4, 0))
 
     def _build_main(self) -> None:
         main = tk.Frame(self.root, bg=BG)
@@ -248,9 +249,8 @@ class InstallerWizard:
 
         tk.Frame(main, bg=BORDER, height=1).pack(fill=tk.X, padx=36, pady=(18, 0))
 
-        self.content = tk.Frame(main, bg=BG)
-        self.content.pack(fill=tk.BOTH, expand=True, padx=36, pady=16)
-
+        # 底部操作区必须先于自适应内容区 pack，否则内容区会占满空间，
+        # 导致首次打开时“下一步”按钮被挤出窗口，只有拉大窗口才出现。
         self.footer = tk.Frame(main, bg=BG_DEEP, height=72)
         self.footer.pack(fill=tk.X, side=tk.BOTTOM)
         self.footer.pack_propagate(False)
@@ -265,6 +265,9 @@ class InstallerWizard:
         self.btn_back.pack(side=tk.RIGHT, padx=(0, 8), pady=16)
         self.btn_cancel = RoundedButton(self.footer, "取消", self._on_close, "ghost", width=82, height=38, background=BG_DEEP)
         self.btn_cancel.pack(side=tk.RIGHT, padx=(0, 8), pady=16)
+
+        self.content = tk.Frame(main, bg=BG)
+        self.content.pack(fill=tk.BOTH, expand=True, padx=36, pady=16)
 
         self._build_step0()
         self._build_step1()
@@ -305,12 +308,12 @@ class InstallerWizard:
         status_row.pack(fill=tk.X, pady=(8, 0))
         self.node_status = tk.Label(status_row, text="正在检测 Node.js…", font=ui_font(10, "bold"), fg=WARN, bg=CARD, anchor="w")
         self.node_status.pack(side=tk.LEFT)
-        buttons = tk.Frame(status_row, bg=CARD)
-        buttons.pack(side=tk.RIGHT)
-        RoundedButton(buttons, "重新检测", self._detect_node, "ghost", width=86, height=30, background=CARD).pack(side=tk.LEFT)
-        RoundedButton(buttons, "下载 Node.js", open_download_page, "ghost", width=104, height=30, background=CARD).pack(side=tk.LEFT, padx=(6, 0))
         self.node_detail = tk.Label(env_card.inner, text="", font=mono_font(8), fg=TEXT_3, bg=CARD, anchor="w", justify="left", wraplength=560)
         self.node_detail.pack(fill=tk.X, pady=(4, 0))
+        buttons = tk.Frame(env_card.inner, bg=CARD)
+        buttons.pack(fill=tk.X, pady=(6, 0))
+        RoundedButton(buttons, "重新检测", self._detect_node, "secondary", width=86, height=30, background=CARD).pack(side=tk.LEFT)
+        RoundedButton(buttons, "下载 Node.js", open_download_page, "secondary", width=104, height=30, background=CARD).pack(side=tk.LEFT, padx=(6, 0))
         tk.Label(
             env_card.inner,
             text="FIG 云盘需要 Node.js 16 或更高版本。安装程序不会自动安装 Node.js。",
@@ -339,7 +342,7 @@ class InstallerWizard:
         header = tk.Frame(source_card.inner, bg=CARD)
         header.pack(fill=tk.X)
         section_title(header, "安装文件", TEXT_3).pack(side=tk.LEFT)
-        RoundedButton(header, "重新检查", self._check_sources, "ghost", width=86, height=30, background=CARD).pack(side=tk.RIGHT)
+        RoundedButton(header, "重新检查", self._check_sources, "secondary", width=86, height=30, background=CARD).pack(side=tk.RIGHT)
         self.source_status = tk.Label(source_card.inner, text="正在检查安装文件…", font=ui_font(9), fg=TEXT_2, bg=CARD, anchor="w", justify="left", wraplength=560)
         self.source_status.pack(fill=tk.X, pady=(8, 0))
 

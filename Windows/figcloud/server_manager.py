@@ -158,6 +158,11 @@ class ServerManager:
         env["CLOUD_ADMIN"] = self.config.admin_user
         env["CLOUD_ADMIN_TOKEN"] = self.config.admin_token
         env["CLOUD_NODE"] = node.path
+        env["CLOUD_NAME"] = self.config.server_name
+        env["CLOUD_INTERNAL_URL"] = self.config.internal_url
+        env["CLOUD_EXTERNAL_URL"] = self.config.external_url
+        env["CLOUD_DISCOVERY_PORT"] = str(self.config.discovery_port)
+        env["CLOUD_VERSION"] = APP_VERSION
 
         try:
             proc = subprocess.Popen(

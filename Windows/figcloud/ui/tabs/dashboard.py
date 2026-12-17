@@ -89,6 +89,17 @@ class DashboardTab(tk.Frame):
         )
         self.address_label.pack(side=tk.LEFT, fill=tk.X, expand=True)
         self.address_label.bind("<Button-1>", lambda _e: self._open_browser())
+        self.external_label = tk.Label(
+            addr_card.inner,
+            text="",
+            font=mono_font(8),
+            fg=TEXT_3,
+            bg=CARD,
+            anchor="w",
+            justify="left",
+            wraplength=460,
+        )
+        self.external_label.pack(fill=tk.X, pady=(4, 0))
         button_row = tk.Frame(addr_card.inner, bg=CARD)
         button_row.pack(fill=tk.X, pady=(10, 0))
         RoundedButton(
@@ -127,6 +138,8 @@ class DashboardTab(tk.Frame):
     def set_address(self, ip: str) -> None:
         self._address = f"http://{ip}:{self.app.config.port}"
         self.address_label.configure(text=self._address)
+        external = (self.app.config.external_url or "").strip()
+        self.external_label.configure(text=f"外网地址：{external}" if external else "")
 
     def _open_browser(self) -> None:
         webbrowser.open(self._address)

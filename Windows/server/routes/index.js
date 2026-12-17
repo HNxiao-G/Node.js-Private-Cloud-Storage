@@ -7,6 +7,7 @@ const path = require('path');
 const { parseMultipart } = require('../multipart');
 const { loginPage, mainPage } = require('../pages');
 const security = require('../security');
+const { buildServerInfo, isPrivateAddress, normalizeAddress } = require('../network');
 const {
   PUBLIC_DIR,
   escapeHtml,
@@ -312,6 +313,11 @@ function createApp(cfg) {
         return redirect(res, '/login', { 'Set-Cookie': 'session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0' });
       }
 
+      if (pathname === '/api/info' && req.method === 'GET') {
+        const address = normalizeAddress(req.socket && req.socket.remoteAddress);
+        return sendJson(res, 200, buildServerInfo(cfg, { includeInternal: isPrivateAddress(address) }));
+      }
+
       const user = access.auth(req);
       const tokenAdmin = security.isLocalRequest(req) && access.tokenMatches(req);
       if (!user && !tokenAdmin) {
@@ -474,6 +480,7 @@ function createApp(cfg) {
           return sendJson(res, 200, {
             ok: true,
             count,
+            path: rel,
             errors: errors.length ? errors : undefined,
           });
         });
@@ -562,7 +569,10 @@ function createApp(cfg) {
         if (!user) return sendJson(res, 401, { err: '未登录' });
         const base = paths.userPath(query.path || '/', user);
         if (!base) return sendJson(res, 403, { err: '禁止访问' });
-        const names = String(query.names || '').split('\n').map((item) => item.trim()).filter(Boolean);
+        const rawNames = String(query.names || '');
+        const names = (rawNames.includes('\n') ? rawNames.split('\n') : rawNames.split(','))
+          .map((item) => item.trim())
+          .filter(Boolean);
         const files = [];
         for (const name of names) {
           const target = paths.safeJoin(base, name);
@@ -620,6 +630,11 @@ function createApp(cfg) {
         if (!canAdmin(req, user)) return sendJson(res, 403, { err: '仅管理员可操作' });
         const memory = process.memoryUsage();
         const uptime = process.uptime();
+        const cpuUsage = process.cpuUsage();
+        const cpuCores = Math.max(1, os.cpus().length);
+        const cpuPercent = uptime > 0
+          ? ((cpuUsage.user + cpuUsage.system) / (uptime * 1e6 * cpuCores)) * 100
+          : 0;
         const days = Math.floor(uptime / 86400);
         const hours = Math.floor((uptime % 86400) / 3600);
         const minutes = Math.floor((uptime % 3600) / 60);
@@ -636,6 +651,7 @@ function createApp(cfg) {
           memRSS: formatSize(memory.rss),
           memHeap: formatSize(memory.heapUsed),
           memPercent: ((memory.rss / os.totalmem()) * 100).toFixed(1),
+          cpu: Number(cpuPercent.toFixed(1)),
           conns: connections,
           port: cfg.port,
           dataDir: cfg.dataDir,
@@ -655,7 +671,7 @@ function createApp(cfg) {
             : seconds >= 60
               ? Math.floor(seconds / 60) + '分' + (seconds % 60) + '秒'
               : seconds + '秒';
-          list.push({ client: info.address, duration });
+          list.push({ client: info.address, duration, durSec: seconds });
         }
         return sendJson(res, 200, list);
       }

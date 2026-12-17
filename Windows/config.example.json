@@ -1,0 +1,13 @@
+{
+  "version": "6.3.1",
+  "port": "8080",
+  "data_dir": "C:\\Users\\<user>\\FIGCloudData",
+  "node_path": "node",
+  "admin_user": "admin",
+  "admin_token": "运行时会自动生成，请勿提交真实 token",
+  "auto_start": true,
+  "server_name": "FIG 云盘 V6A",
+  "internal_url": "",
+  "external_url": "",
+  "discovery_port": 8098
+}

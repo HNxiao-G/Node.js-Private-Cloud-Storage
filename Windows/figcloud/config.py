@@ -58,6 +58,10 @@ class AppConfig:
     admin_user: str = "admin"
     admin_token: str = ""
     auto_start: bool = True
+    server_name: str = "FIG 云盘 V6A"
+    internal_url: str = ""
+    external_url: str = ""
+    discovery_port: int = 8098
     path: Path = field(default_factory=config_path)
 
     @classmethod
@@ -87,6 +91,15 @@ class AppConfig:
         admin_token = str(raw.get("admin_token") or "").strip()
         node_path = str(raw.get("node_path") or "node").strip() or "node"
         auto_start = bool(raw.get("auto_start", True))
+        server_name = str(raw.get("server_name") or "FIG 云盘 V6A").strip() or "FIG 云盘 V6A"
+        internal_url = str(raw.get("internal_url") or "").strip()
+        external_url = str(raw.get("external_url") or "").strip()
+        try:
+            discovery_port = int(str(raw.get("discovery_port") or 8098))
+        except (TypeError, ValueError):
+            discovery_port = 8098
+        if not 1 <= discovery_port <= 65535:
+            discovery_port = 8098
 
         cfg = cls(
             port=port,
@@ -95,6 +108,10 @@ class AppConfig:
             admin_user=admin_user,
             admin_token=admin_token,
             auto_start=auto_start,
+            server_name=server_name,
+            internal_url=internal_url,
+            external_url=external_url,
+            discovery_port=discovery_port,
             path=cfg_path,
         )
 
@@ -123,6 +140,10 @@ class AppConfig:
                 "admin_user": self.admin_user,
                 "admin_token": self.admin_token,
                 "auto_start": self.auto_start,
+                "server_name": self.server_name,
+                "internal_url": self.internal_url,
+                "external_url": self.external_url,
+                "discovery_port": self.discovery_port,
             },
         )
 

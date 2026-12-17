@@ -7,6 +7,7 @@ const http = require('http');
 
 const { loadConfig } = require('./config');
 const { createApp } = require('./routes');
+const { startDiscovery } = require('./discovery');
 
 const serverDir = path.resolve(__dirname, '..');
 const cfg = loadConfig(serverDir);
@@ -33,6 +34,8 @@ server.on('error', (error) => {
   setTimeout(() => process.exit(1), 120);
 });
 
+const discoverySocket = startDiscovery(cfg);
+
 server.listen(cfg.port, '0.0.0.0', () => {
   console.log('☁️ FIG 云盘 V6A 已启动');
   console.log('  版本: v' + cfg.version);
@@ -40,6 +43,7 @@ server.listen(cfg.port, '0.0.0.0', () => {
   console.log('  管理员: ' + cfg.admin);
   console.log('  用户: ' + (Object.keys(cfg.users).join(', ') || '（尚未创建）'));
   console.log('  数据目录: ' + cfg.dataDir);
+  if (cfg.externalUrl) console.log('  外网地址: ' + cfg.externalUrl);
   if (!Object.keys(cfg.users).length) {
     console.warn('[警告] 当前没有任何账户，请通过本地管理端创建管理员后再登录。');
   }
@@ -73,6 +77,7 @@ function shutdown(signal) {
   if (closing) return;
   closing = true;
   console.log(`[系统] 收到 ${signal}，正在停止服务…`);
+  try { discoverySocket.close(); } catch (e) {}
   server.close(() => process.exit(0));
   setTimeout(() => process.exit(0), 3000).unref();
 }

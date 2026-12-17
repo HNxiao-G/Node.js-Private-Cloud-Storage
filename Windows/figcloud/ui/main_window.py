@@ -121,13 +121,13 @@ class CloudDriveApp:
     def _build_ui(self) -> None:
         self.root.title(f"{APP_NAME} · v{APP_VERSION}")
         self.root.configure(bg=BG)
-        width, height = 1140, 780
         screen_w = self.root.winfo_screenwidth()
         screen_h = self.root.winfo_screenheight()
-        width = min(width, screen_w - 60)
-        height = min(height, screen_h - 100)
+        scale = theme.ui_scale(self.root)
+        width = min(int(1140 * scale), max(900, screen_w - 60))
+        height = min(int(780 * scale), max(680, screen_h - 120))
         center_window(self.root, width, height)
-        self.root.minsize(min(1000, width), min(680, height))
+        self.root.minsize(min(int(1000 * scale), width), min(int(680 * scale), height))
         enable_dark_titlebar(self.root)
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
 
@@ -204,24 +204,7 @@ class CloudDriveApp:
         )
         self.status_label.pack(side=tk.LEFT, padx=(5, 0))
 
-        self.notebook = ttk.Notebook(self.root)
-        self.notebook.pack(fill=tk.BOTH, expand=True, padx=10, pady=(8, 0))
-
-        self.dashboard = DashboardTab(self.notebook, self)
-        self.monitor = MonitorTab(self.notebook, self)
-        self.users = UsersTab(self.notebook, self)
-        self.connections = ConnectionsTab(self.notebook, self)
-        self.logs_tab = LogsTab(self.notebook, self)
-        self.settings = SettingsTab(self.notebook, self)
-
-        self.notebook.add(self.dashboard, text="  仪表盘  ")
-        self.notebook.add(self.monitor, text="  系统监控  ")
-        self.notebook.add(self.users, text="  用户管理  ")
-        self.notebook.add(self.connections, text="  连接管理  ")
-        self.notebook.add(self.logs_tab, text="  实时日志  ")
-        self.notebook.add(self.settings, text="  设置  ")
-        self.notebook.bind("<<NotebookTabChanged>>", self._on_tab_changed)
-
+        # 状态栏先于 Notebook 布局，避免 Notebook 占满后把底部状态栏挤出窗口。
         footer = tk.Frame(self.root, bg=BG_DEEP, height=28)
         footer.pack(fill=tk.X, side=tk.BOTTOM)
         footer.pack_propagate(False)
@@ -244,6 +227,24 @@ class CloudDriveApp:
             anchor="e",
         )
         self.footer_right.pack(side=tk.RIGHT, padx=18)
+
+        self.notebook = ttk.Notebook(self.root)
+        self.notebook.pack(fill=tk.BOTH, expand=True, padx=10, pady=(8, 0))
+
+        self.dashboard = DashboardTab(self.notebook, self)
+        self.monitor = MonitorTab(self.notebook, self)
+        self.users = UsersTab(self.notebook, self)
+        self.connections = ConnectionsTab(self.notebook, self)
+        self.logs_tab = LogsTab(self.notebook, self)
+        self.settings = SettingsTab(self.notebook, self)
+
+        self.notebook.add(self.dashboard, text="  仪表盘  ")
+        self.notebook.add(self.monitor, text="  系统监控  ")
+        self.notebook.add(self.users, text="  用户管理  ")
+        self.notebook.add(self.connections, text="  连接管理  ")
+        self.notebook.add(self.logs_tab, text="  实时日志  ")
+        self.notebook.add(self.settings, text="  设置  ")
+        self.notebook.bind("<<NotebookTabChanged>>", self._on_tab_changed)
 
         self._apply_action_state("stopped")
 

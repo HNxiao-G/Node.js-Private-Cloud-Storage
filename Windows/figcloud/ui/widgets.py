@@ -74,7 +74,8 @@ class RoundedButton(tk.Canvas):
         self._parent_bg = background or _parent_bg(parent)
         self._font = font or ui_font(10, "bold")
         padding = 36
-        self._width = width or max(88, theme.measure(self._font, text) + padding)
+        measured = theme.measure(self._font, text) + padding
+        self._width = max(width or 88, measured, 88)
         self._height = height
         self._radius = radius
         self._text = text
@@ -94,6 +95,7 @@ class RoundedButton(tk.Canvas):
         )
         self.bind("<Enter>", self._on_enter, add="+")
         self.bind("<Leave>", self._on_leave, add="+")
+        self.bind("<Configure>", self._on_configure, add="+")
         self.bind("<Button-1>", self._on_press, add="+")
         self.bind("<ButtonRelease-1>", self._on_release, add="+")
         self.bind("<Return>", lambda _e: self._invoke(), add="+")
@@ -109,6 +111,14 @@ class RoundedButton(tk.Canvas):
         if self._hover:
             return hover, hover_fg, border or hover, hover_fg
         return base, fg, border or base, fg
+
+    def _on_configure(self, event) -> None:
+        if event.width < 2 or event.height < 2:
+            return
+        if event.width != self._width or event.height != self._height:
+            self._width = event.width
+            self._height = event.height
+            self._draw()
 
     def _draw(self) -> None:
         self.delete("all")
@@ -201,6 +211,14 @@ class ThinProgress(tk.Canvas):
         if color:
             self._color = color
         self._draw()
+
+    def _on_configure(self, event) -> None:
+        if event.width < 2 or event.height < 2:
+            return
+        if event.width != self._width or event.height != self._height:
+            self._width = event.width
+            self._height = event.height
+            self._draw()
 
     def _draw(self) -> None:
         self.delete("all")

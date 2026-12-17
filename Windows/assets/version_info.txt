@@ -1,7 +1,7 @@
 VSVersionInfo(
   ffi=FixedFileInfo(
-    filevers=(6, 1, 0, 0),
-    prodvers=(6, 1, 0, 0),
+    filevers=(6, 3, 1, 0),
+    prodvers=(6, 3, 1, 0),
     mask=0x3f,
     flags=0x0,
     OS=0x40004,
@@ -16,12 +16,12 @@ VSVersionInfo(
         [
           StringStruct('CompanyName', 'FIG'),
           StringStruct('FileDescription', 'FIG 云盘 V6A'),
-          StringStruct('FileVersion', '6.1.0'),
+          StringStruct('FileVersion', '6.3.1'),
           StringStruct('InternalName', 'FIGCloud'),
           StringStruct('LegalCopyright', '© 2026 FIG'),
           StringStruct('OriginalFilename', 'FIG云盘V6A.exe'),
           StringStruct('ProductName', 'FIG 云盘 V6A'),
-          StringStruct('ProductVersion', '6.1.0')
+          StringStruct('ProductVersion', '6.3.1')
         ]
       )
     ]),

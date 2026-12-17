@@ -231,15 +231,30 @@ def apply_theme(root: tk.Misc) -> ttk.Style:
         foreground=TEXT_2,
         focuscolor=CARD,
         font=ui_font(9),
+        indicatorbackground=SURFACE_2,
+        indicatorforeground=TEXT_3,
+        upperbordercolor=BORDER,
+        lowerbordercolor=BORDER,
     )
     style.map(
         "Card.TCheckbutton",
         background=[("active", CARD)],
         foreground=[("active", TEXT)],
+        indicatorbackground=[("selected", ACCENT), ("!selected", SURFACE_2)],
+        indicatorforeground=[("selected", ACCENT_DARK), ("!selected", TEXT_2)],
         indicatorcolor=[("selected", ACCENT), ("!selected", SURFACE_2)],
     )
 
     return style
+
+
+def ui_scale(window: tk.Misc) -> float:
+    """以 96 DPI 为 1.0 返回界面缩放倍数。"""
+    try:
+        scaling = float(window.tk.call("tk", "scaling"))
+    except (tk.TclError, ValueError):
+        return 1.0
+    return max(1.0, scaling / (96.0 / 72.0))
 
 
 def measure(font_spec: tuple, text: str) -> int:

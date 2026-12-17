@@ -470,6 +470,10 @@ class InstallEngine:
             "admin_user": options.admin_user,
             "admin_token": str(old.get("admin_token") or secrets.token_hex(24)),
             "auto_start": bool(options.auto_start),
+            "server_name": str(old.get("server_name") or APP_NAME),
+            "internal_url": str(old.get("internal_url") or ""),
+            "external_url": str(old.get("external_url") or ""),
+            "discovery_port": int(old.get("discovery_port") or 8098),
         }
         _write_json(options.install_dir / "config.json", config)
         self._info("已写入运行配置 config.json")

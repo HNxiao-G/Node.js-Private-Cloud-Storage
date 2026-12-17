@@ -90,6 +90,13 @@ function loadConfig(serverDir) {
     }
   }
 
+  const serverName = String(process.env.CLOUD_NAME || file.server_name || 'FIG 云盘 V6A').trim() || 'FIG 云盘 V6A';
+  const internalUrl = String(process.env.CLOUD_INTERNAL_URL || file.internal_url || '').trim();
+  const externalUrl = String(process.env.CLOUD_EXTERNAL_URL || file.external_url || '').trim();
+  let discoveryPort = parseInt(process.env.CLOUD_DISCOVERY_PORT || file.discovery_port || 8098, 10);
+  if (!Number.isInteger(discoveryPort) || discoveryPort < 1 || discoveryPort > 65535) discoveryPort = 8098;
+  const version = String(process.env.CLOUD_VERSION || readVersion(root)).trim();
+
   return {
     root,
     configFile,
@@ -100,7 +107,11 @@ function loadConfig(serverDir) {
     adminToken,
     users,
     isWin,
-    version: readVersion(root),
+    serverName,
+    internalUrl,
+    externalUrl,
+    discoveryPort,
+    version,
     saveUsers() {
       writeJsonAtomic(userFile, users);
     },
